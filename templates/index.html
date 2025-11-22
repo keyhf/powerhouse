@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>融资余额信号分析系统 - 日期选择</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .card-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        .card-body {
+            padding: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .form-control {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            color: white;
+        }
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+        .info-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .loading-spinner {
+            border: 4px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #667eea;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1>融资余额信号分析系统</h1>
+            </div>
+            <div class="card-body">
+                <form id="dateForm" action="/run_strategy" method="post">
+                    <div class="form-group">
+                        <label for="startDate" class="form-label">开始日期</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control" value="2024-01-01" required>
+                        <div class="info-text">请选择数据开始日期，默认为2024年1月1日</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate" class="form-label">结束日期</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control" value="{{ today }}" required>
+                        <div class="info-text">请选择数据结束日期，默认为当天</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        生成分析报告
+                    </button>
+                </form>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button id="clearDataBtn" class="btn btn-warning" style="margin-right: 10px;">
+                        清除已生成数据
+                    </button>
+                    <a href="/system_guide" class="btn btn-link" target="_blank">
+                        查看系统使用说明
+                    </a>
+                </div>
+                
+                <div id="loadingIndicator" class="loading">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top: 15px;">正在生成分析报告，请稍候...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 表单提交事件处理
+        document.getElementById('dateForm').addEventListener('submit', function(event) {
+            // 显示加载指示器
+            document.getElementById('loadingIndicator').style.display = 'block';
+        });
+        
+        // 清除数据按钮事件处理
+        document.getElementById('clearDataBtn').addEventListener('click', function() {
+            if (confirm('确定要清除所有已生成的数据吗？此操作将删除缓存数据和结果文件，无法恢复。')) {
+                // 显示清除中提示
+                const originalText = this.textContent;
+                this.textContent = '清除中...';
+                this.disabled = true;
+                
+                // 发送清除请求
+                fetch('/clear_data', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('数据清除成功！');
+                    } else {
+                        alert('清除失败：' + data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('清除过程中发生错误：' + error.message);
+                })
+                .finally(() => {
+                    // 恢复按钮状态
+                    this.textContent = originalText;
+                    this.disabled = false;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
